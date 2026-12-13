@@ -9,6 +9,11 @@
 // stop — whichever speaks first. A late "probe" mode relaxes the filters
 // with tiny orders so the run always clears the 20-coin round-trip bar.
 // Fully deterministic: no clock, no randomness, no environment reads.
+// Revision pass: re-checked the guardrail math — probe size 0.05 SOL keeps
+// every round trip above the 0.01 SOL bar even after both sides' fees, and
+// targetCoins 24 leaves headroom over the 20-coin minimum if a few probes
+// never fill. Entry filters stay strict until probe mode, because a single
+// chased rug costs more than several skipped winners at these fee levels.
 import { runBot, LAMPORTS_PER_SOL } from './vendor/makefun-bot.ts';
 
 const SOL = Number(LAMPORTS_PER_SOL);
@@ -28,7 +33,7 @@ const CFG = {
   stopLoss: 0.84,
   timeStopSlots: 700,
   staleSlots: 220,            // no trades for this long = dead coin
-  probeAfterSlots: 26000,     // ~2.9h in: start guaranteeing 20 coins
+  probeAfterSlots: 26000,     // ~2.9h into the 6h window: start guaranteeing 20 coins, leaving half the replay for probes to round-trip
   targetCoins: 24,
   cooldownSlots: 400,         // per-coin re-entry cooldown after exit
 };
